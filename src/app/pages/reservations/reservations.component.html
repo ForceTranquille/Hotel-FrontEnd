@@ -1,0 +1,91 @@
+<div class="dashboard-wrapper">
+  <!-- TOPBAR -->
+  <div class="dashboard-topbar">
+    <h2>Gestion des Réservations</h2>
+  </div>
+
+  <!-- MAIN -->
+  <div class="dashboard-main">
+    <div class="dashboard-card reservations-card">
+      <!-- FORM -->
+      <h4>Nouvelle réservation</h4>
+
+      <form class="form-grid" (ngSubmit)="createReservation()">
+        <select [(ngModel)]="form.clientId" name="clientId" required>
+          <option value="">Client</option>
+          <option *ngFor="let c of clients" [value]="c.id">
+            {{ c.fullName }}
+          </option>
+        </select>
+
+        <select
+          [(ngModel)]="form.preferredRoomId"
+          name="preferredRoomId"
+          (change)="updatePrice()"
+          required
+        >
+          <option value="">Chambre</option>
+          <option *ngFor="let r of rooms" [value]="r.id">{{ r.roomNumber }} - {{ r.type }}</option>
+        </select>
+
+        <input type="date" [(ngModel)]="form.startDate" name="startDate" required />
+
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="form.nights"
+          (input)="updatePrice()"
+          name="nights"
+        />
+
+        <input type="number" [value]="form.price" disabled />
+
+        <select [(ngModel)]="form.status" name="status">
+          <option value="Booked">Booked</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <button type="submit" class="btn-primary">Créer</button>
+      </form>
+
+      <!-- TABLE -->
+      <h4>Liste des réservations</h4>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Chambre</th>
+              <th>Date début</th>
+              <th>Nuits</th>
+              <th>Prix</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of reservations">
+              <td>{{ r.client }}</td>
+              <td>{{ r.room }}</td>
+              <td>{{ r.startDate | date : 'shortDate' }}</td>
+              <td>{{ r.nights }}</td>
+              <td>{{ r.price | currency : '$' }}</td>
+              <td>{{ r.status }}</td>
+
+              <td>
+                <span class="badge">{{ r.status }}</span>
+              </td>
+              <td>
+                <button class="btn-danger" (click)="deleteReservation(r.id)">Supprimer</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p *ngIf="!reservations.length" class="empty">Aucune réservation trouvée</p>
+      </div>
+    </div>
+  </div>
+</div>
