@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule, HttpParams } from '@angular/common/http';
 import { saveAs } from 'file-saver';
 import { NgApexchartsModule, ApexAxisChartSeries, ApexChart, ApexXAxis, ApexTitleSubtitle } from 'ng-apexcharts';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
@@ -12,6 +12,7 @@ interface Reservation {
   room: string;
   startDate: string;
   endDate: string;
+  nights: number;
   status: 'Booked' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
   price: number;
 }
@@ -20,7 +21,7 @@ export type ChartOptions = {
   series: ApexAxisChartSeries;
   chart: ApexChart;
   xaxis: ApexXAxis;
-  title: ApexTitleSubtitle; // obligatoire
+  title: ApexTitleSubtitle;
 };
 
 @Component({
@@ -36,54 +37,63 @@ export class DashboardComponent implements OnInit {
   filtered: Reservation[] = [];
   search = '';
   statusFilter = '';
-  roomFilter = '';
+  dateFrom = '';
+  dateTo = '';
+  page = 1;
+  pageSize = 10;
+  totalCount = 0;
+
   totalRevenue = 0;
   uniqueClients = 0;
 
-  chartOptions!: ChartOptions;
+  chartOptions: ChartOptions = {
+    series: [],
+    chart: { type: 'line', height: 350 },
+    xaxis: { categories: [] },
+    title: { text: '', align: 'left' }
+  };
 
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
-    this.loadReservations();
+    this.loadReservations(); // chargé automatiquement à l'ouverture
   }
 
   loadReservations() {
-    this.http.get<any>('http://localhost:5204/api/Reservations').subscribe({
-      next: (data) => {
-        this.reservations = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.data)
-          ? data.data
-          : [];
-        this.applyFilters();
+    let params = new HttpParams()
+      .set('page', this.page.toString())
+      .set('pageSize', this.pageSize.toString());
+
+    if (this.search) params = params.set('search', this.search);
+    if (this.statusFilter) params = params.set('status', this.statusFilter);
+    if (this.dateFrom) params = params.set('dateFrom', this.dateFrom);
+    if (this.dateTo) params = params.set('dateTo', this.dateTo);
+
+    this.http.get<{ data: Reservation[]; totalCount: number }>(
+      'http://localhost:5204/api/Reservations', { params }
+    ).subscribe({
+      next: (res) => {
+        this.reservations = res.data || [];
+        this.filtered = [...this.reservations];
+        this.totalCount = res.totalCount || 0;
+        this.computeStats();
+        this.updateChart();
       },
-      error: () => {
+      error: (err) => {
+        console.error('Erreur chargement reservations', err);
         this.reservations = [];
         this.filtered = [];
+        this.totalCount = 0;
         this.computeStats();
         this.updateChart();
       }
     });
   }
 
+  // Filtrage (search, status, date)
   applyFilters() {
-    this.filtered = this.reservations.filter(r => {
-      const matchSearch = !this.search ||
-        r.client.toLowerCase().includes(this.search.toLowerCase()) ||
-        r.room.toLowerCase().includes(this.search.toLowerCase());
-
-      const matchStatus = !this.statusFilter || r.status === this.statusFilter;
-      const matchRoom = !this.roomFilter || r.room === this.roomFilter;
-
-      const sd = r.startDate ? new Date(r.startDate) : null;
-      return (!this.dateFrom || (sd && sd >= new Date(this.dateFrom))) &&
-             (!this.dateTo || (sd && sd <= new Date(this.dateTo))) &&
-             matchSearch && matchStatus && matchRoom;
-    });
-
-    this.computeStats();
-    this.updateChart();
+    this.page = 1; // reset page
+    this.loadReservations();
   }
 
   computeStats() {
@@ -118,6 +128,9 @@ export class DashboardComponent implements OnInit {
     saveAs(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'reservations.csv');
   }
 
-  dateFrom = '';
-  dateTo = '';
+  // Pagination simple
+  goToPage(page: number) {
+    this.page = page;
+    this.loadReservations();
+  }
 }

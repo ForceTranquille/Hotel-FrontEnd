@@ -1,5 +1,6 @@
 export interface Client {
-  id: string;
+  id?: string;       // optionnel pour création
   fullName: string;
-  email: string;
+  email?: string;
+  phone?: string;
 }

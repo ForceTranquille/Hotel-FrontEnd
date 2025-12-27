@@ -7,12 +7,13 @@ import { Room, CreateRoom } from '../models/room.model';
   providedIn: 'root'
 })
 export class RoomService {
-  private apiUrl = 'http://localhost:3000/rooms'; // adapte à ton API
+  private apiUrl = 'http://localhost:5204/api/Rooms';
 
   constructor(private http: HttpClient) {}
 
-  getRooms(): Observable<{ data: Room[] }> {
-    return this.http.get<{ data: Room[] }>(this.apiUrl);
+  // récupère directement un tableau de Room
+  getRooms(): Observable<Room[]> {
+    return this.http.get<Room[]>(this.apiUrl);
   }
 
   create(room: CreateRoom): Observable<Room> {

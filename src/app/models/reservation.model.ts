@@ -1,11 +1,32 @@
+import { ReservationStatus } from './reservation-status.enum';
+
+export interface Client {
+  id: string;
+  fullName: string;
+}
+
+export interface Room {
+  id: string;
+  number: string;
+  type?: string;
+  price: number;        // ✅ price obligatoire
+  status?: string;
+}
+
+
+export type CreateReservationStatus =
+  ReservationStatus.Booked |
+  ReservationStatus.Cancelled |
+  ReservationStatus.Completed;
+
 export interface Reservation {
   id: string;
-  client: { id: string; fullName: string };
-  room: { id: string; number: string; type: string };
+  client: Client;
+  room: Room;
   startDate: string;
   nights: number;
   endDate?: string;
-  status: 'Booked' | 'CheckedIn' | 'CheckedOut' | 'Cancelled' | 'Completed';
+  status: ReservationStatus;
   price: number;
 }
 
@@ -15,5 +36,5 @@ export interface CreateReservation {
   startDate: string;
   nights: number;
   price: number;
-  status: 'Booked' | 'Cancelled' | 'Completed';
+  status: CreateReservationStatus;
 }

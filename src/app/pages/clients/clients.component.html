@@ -1,1 +1,48 @@
-<p>clients works!</p>
+<div class="dashboard-wrapper">
+  <app-sidebar></app-sidebar>
+
+  <div class="dashboard-main">
+    <div class="dashboard-card clients-card">
+      <!-- TOPBAR -->
+      <div class="dashboard-card-header">
+<h2>👥 Gestion des Clients</h2>
+        <p>Ajouter, modifier et supprimer des clients</p>
+      </div>
+
+      <!-- FORMULAIRE -->
+      <h4>Ajouter / Modifier Client</h4>
+      <form class="form-grid" (ngSubmit)="createClient()">
+        <input type="text" [(ngModel)]="form.fullName" name="fullName" placeholder="Nom complet" required />
+        <input type="email" [(ngModel)]="form.email" name="email" placeholder="Email" />
+        <input type="text" [(ngModel)]="form.phone" name="phone" placeholder="Téléphone" />
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </form>
+
+      <!-- TABLE DES CLIENTS -->
+      <h4>Liste des clients</h4>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of clients">
+              <td>{{ c.fullName }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone }}</td>
+              <td>
+                <button class="btn-danger" (click)="deleteClient(c.id!)">Supprimer</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="!clients.length" class="empty">Aucun client trouvé</p>
+      </div>
+    </div>
+  </div>
+</div>

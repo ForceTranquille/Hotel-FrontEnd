@@ -1,14 +1,14 @@
 export interface Room {
-  id: string;
-  roomNumber: string;
+  id: string;           // obligatoire
+  number: string;
   type: string;
-  price: number;
-  status: 'Available' | 'Occupied' | 'Maintenance';
+  pricePerNight: number;
+  description?: string | null;
 }
 
 export interface CreateRoom {
-  roomNumber: string;
+  number: string;
   type: string;
-  price: number;
-  status: 'Available' | 'Occupied' | 'Maintenance';
+  pricePerNight: number;
+  description?: string;
 }

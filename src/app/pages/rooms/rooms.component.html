@@ -1,45 +1,43 @@
 <div class="dashboard-wrapper">
 
-  <!-- TOPBAR -->
-  <div class="dashboard-topbar">
-    <h2>🏨 Chambres</h2>
-  </div>
+  <!-- SIDEBAR -->
+  <app-sidebar></app-sidebar>
 
   <!-- MAIN CONTENT -->
   <div class="dashboard-main">
-    <div class="dashboard-card reservations-card">
+    <div class="dashboard-card rooms-card">
 
-      <!-- FORMULAIRE CRÉATION -->
-      <div class="card shadow-sm border-0">
+      <!-- HEADER -->
+      <div class="dashboard-card-header">
+        <h2>🏨 Chambres</h2>
+        <p>Créer et gérer les chambres</p>
+      </div>
+
+      <!-- FORMULAIRE CRÉATION / EDITION -->
+      <div class="card shadow-sm border-0 mb-3">
         <div class="card-body">
-          <h5 class="fw-bold mb-3">Nouvelle chambre</h5>
+          <h5 class="fw-bold mb-3">{{ form.id ? 'Modifier Chambre' : 'Nouvelle chambre' }}</h5>
           <div class="form-grid">
-            <input class="form-control" placeholder="Numéro chambre" [(ngModel)]="form.roomNumber">
-            <input class="form-control" placeholder="Type de chambre" [(ngModel)]="form.type">
-            <input type="number" class="form-control" placeholder="Prix par nuit" [(ngModel)]="form.price">
-            <select class="form-select" [(ngModel)]="form.status">
+            <input class="form-control" placeholder="Numéro chambre" [(ngModel)]="form.number" name="number">
+            <input class="form-control" placeholder="Type de chambre" [(ngModel)]="form.type" name="type">
+            <input type="number" class="form-control" placeholder="Prix par nuit" [(ngModel)]="form.pricePerNight" name="pricePerNight">
+            <input class="form-control" placeholder="Description" [(ngModel)]="form.description" name="description">
+            <select class="form-control" [(ngModel)]="form.status" name="status">
+              <option value="">Statut par défaut</option>
               <option value="Available">Disponible</option>
               <option value="Occupied">Occupée</option>
               <option value="Maintenance">Maintenance</option>
             </select>
-            <button class="btn btn-primary w-100" (click)="create()">➕ Créer</button>
+            <button class="btn btn-primary w-100 mt-2" (click)="create()">{{ form.id ? 'Mettre à jour' : '➕ Créer' }}</button>
           </div>
           <p class="text-danger mt-2 mb-0" *ngIf="error">{{ error }}</p>
         </div>
       </div>
 
-      <!-- FILTRES -->
-      <div class="card shadow-sm border-0">
+      <!-- FILTRE RECHERCHE -->
+      <div class="card shadow-sm border-0 mb-3">
         <div class="card-body">
-          <div class="form-grid">
-            <input type="text" class="form-control" placeholder="Rechercher chambre" [(ngModel)]="search" (input)="applyFilters()">
-            <select class="form-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
-              <option value="">Tous</option>
-              <option value="Available">Disponible</option>
-              <option value="Occupied">Occupée</option>
-              <option value="Maintenance">Maintenance</option>
-            </select>
-          </div>
+          <input type="text" class="form-control" placeholder="Rechercher chambre" [(ngModel)]="search" (input)="applyFilters()">
         </div>
       </div>
 
@@ -52,28 +50,25 @@
                 <th>Numéro</th>
                 <th>Type</th>
                 <th>Prix / nuit</th>
-                <th>Statut</th>
-                <th></th>
+                <th>Status</th>
+                <th>Description</th>
+                <th class="text-end">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let r of filtered">
-                <td>{{ r.roomNumber }}</td>
+                <td>{{ r.number }}</td>
                 <td>{{ r.type }}</td>
-                <td class="text-end">{{ r.price }} $</td>
-                <td>
-                  <span class="badge" [ngClass]="{
-                    'bg-success': r.status==='Available',
-                    'bg-danger': r.status==='Occupied',
-                    'bg-secondary': r.status==='Maintenance'
-                  }">{{ r.status }}</span>
-                </td>
+                <td class="text-end">{{ r.pricePerNight | currency:'EUR' }}</td>
+                <td>{{ r.status }}</td>
+                <td>{{ r.description || '-' }}</td>
                 <td class="text-end">
-                  <button class="btn btn-outline-danger btn-sm" (click)="delete(r.id)">🗑</button>
+                  <button class="btn btn-outline-primary btn-sm me-2" (click)="editRoom(r.id)">✏️</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="deleteRoom(r.id)">🗑</button>
                 </td>
               </tr>
               <tr *ngIf="filtered.length === 0">
-                <td colspan="5" class="text-center text-muted">Aucune chambre pour le moment</td>
+                <td colspan="6" class="text-center text-muted">Aucune chambre pour le moment</td>
               </tr>
             </tbody>
           </table>
@@ -82,4 +77,5 @@
 
     </div>
   </div>
+
 </div>

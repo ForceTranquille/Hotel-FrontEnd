@@ -1,100 +1,42 @@
-/* ===== LAYOUT ===== */
 .dashboard-wrapper {
   display: flex;
   min-height: 100vh;
   background: #f3f4f6;
 }
 
-/* MAIN */
 .dashboard-main {
   flex: 1;
   padding: 1.5rem;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;
 }
 
-/* CARD */
+.dashboard-topbar {
+  background: white;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
 .dashboard-card {
   width: 100%;
   max-width: 1200px;
-  background: #fff;
+  background: white;
   border-radius: 1rem;
   padding: 1.5rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-  margin: 0 auto; 
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  margin: auto;
 }
 
-/* KPI ICON */
-.icon-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.3rem;
+.form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
-/* TABLE */
-.table-responsive {
-  overflow-x: auto;
-}
+.btn-primary { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 0.7rem; cursor: pointer; }
+.btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 6px; padding: 0.4rem 0.6rem; cursor: pointer; }
 
-/* CHART */
-.chart-wrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-/* ===== TABLET ===== */
-@media (max-width: 992px) {
-  .dashboard-main {
-    padding: 1rem;
-  }
-
-  .dashboard-card {
-    padding: 1rem;
-  }
-}
-
-/* ===== MOBILE ===== */
-@media (max-width: 768px) {
-  .dashboard-wrapper {
-    flex-direction: column;
-  }
-
-  app-sidebar {
-    width: 100%;
-  }
-
-  .dashboard-main {
-    padding: 0.75rem;
-  }
-
-  .dashboard-card {
-    padding: 1rem;
-    border-radius: 0.75rem;
-  }
-
-  h1 {
-    font-size: 1.6rem;
-  }
-
-  table {
-    font-size: 0.85rem;
-  }
-}
-
-/* ===== SMALL MOBILE ===== */
-@media (max-width: 480px) {
-  h1 {
-    font-size: 1.4rem;
-  }
-
-  .icon-circle {
-    width: 40px;
-    height: 40px;
-    font-size: 1.1rem;
-  }
-}
+.table-responsive { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.8rem; border-bottom: 1px solid #e5e7eb; }

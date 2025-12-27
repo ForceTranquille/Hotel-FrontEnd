@@ -1,32 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../components/sidebar/sidebar.component';
+import { TopbarComponent } from '../components/topbar/topbar.component';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [SidebarComponent, RouterOutlet],
-  template: `
-    <div class="layout">
-      <app-sidebar></app-sidebar>
-
-      <main class="content">
-        <router-outlet></router-outlet>
-      </main>
-    </div>
-  `,
-  styles: [`
-    .layout {
-      display: flex;
-      height: 100vh;
-      background: #f1f5f9;
-    }
-
-    .content {
-      flex: 1;
-      padding: 2rem;
-      overflow-y: auto;
-    }
-  `]
+  imports: [CommonModule, SidebarComponent, TopbarComponent, RouterOutlet],
+  templateUrl: './layout.component.html',
+  styleUrls: ['./layout.component.scss']
 })
 export class LayoutComponent {}

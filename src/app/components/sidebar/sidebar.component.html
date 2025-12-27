@@ -1,10 +1,14 @@
 <aside class="sidebar">
-  <div class="logo">🏨 Hotel Admin</div>
-  <nav class="menu">
-    <a routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
-    <a routerLink="/reservations" routerLinkActive="active">📅 Réservations</a>
-    <a routerLink="/clients" routerLinkActive="active">👤 Clients</a>
-    <a routerLink="/rooms" routerLinkActive="active">🛏 Chambres</a>
-    <a routerLink="/settings" routerLinkActive="active">⚙️ Paramètres</a>
+  <div class="sidebar-header">
+    <h2>🏨 Hôtel</h2>
+  </div>
+  <nav class="sidebar-nav">
+    <a *ngFor="let item of menuItems"
+       [routerLink]="item.route"
+       routerLinkActive="active"
+       [routerLinkActiveOptions]="{ exact: true }">
+      <span class="icon">{{ item.icon }}</span>
+      <span class="label">{{ item.label }}</span>
+    </a>
   </nav>
 </aside>

@@ -1,102 +1,131 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { RoomService } from '../../services/room.service';
-import { Room, CreateRoom } from '../../models/room.model';
-import { HttpErrorResponse } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
+import { SidebarComponent } from '../../components/sidebar/sidebar.component';
+
+interface Room {
+  id: string;
+  number: string;
+  type: string;
+  pricePerNight: number;
+  description?: string;
+  status: 'Available' | 'Occupied' | 'Maintenance';
+}
 
 @Component({
   selector: 'app-rooms',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss'],
+  standalone: true,
+  imports: [FormsModule, CommonModule, SidebarComponent]
 })
 export class RoomsComponent implements OnInit {
+
   rooms: Room[] = [];
-  filtered: Room[] = []; // Tableau affiché
+  filtered: Room[] = [];
   search = '';
-  statusFilter = '';
+  statusFilter: '' | 'Available' | 'Occupied' | 'Maintenance' = '';
+  error = '';
+  form: { number?: string; type?: string; pricePerNight?: number; description?: string; status?: Room['status']; id?: string } = {};
 
-  // Formulaire création
-  form: CreateRoom = {
-    roomNumber: '',
-    type: '',
-    price: 100,
-    status: 'Available',
-  };
+  constructor(private http: HttpClient) {}
 
-  error: string | null = null;
-
-  constructor(private roomService: RoomService) {}
-
-  ngOnInit() {
-    this.load();
+  ngOnInit(): void {
+    this.loadRooms();
   }
 
-  // Charger les chambres
-  load() {
-    this.roomService.getRooms().subscribe({
-      next: (res) => {
-        this.rooms = res.data || [];
-        this.filtered = [...this.rooms]; // tableau affiché
-      },
-      error: (err) => {
-        console.error('Erreur chargement chambres', err);
-        this.rooms = [];
-        this.filtered = [];
-      },
-    });
+  loadRooms() {
+    this.http.get<Room[]>('http://localhost:5204/api/Rooms')
+      .subscribe({
+        next: (res) => {
+          this.rooms = res.map(r => ({
+            ...r,
+            pricePerNight: Number(r.pricePerNight),
+            status: r.status || 'Available'
+          }));
+          this.applyFilters();
+        },
+        error: () => {
+          this.rooms = [];
+          this.filtered = [];
+          this.error = 'Erreur lors du chargement des chambres';
+        }
+      });
   }
 
-  // Créer une chambre
-  create() {
-    if (!this.form.roomNumber || !this.form.type) {
-      this.error = 'Numéro et type de chambre obligatoires';
-      return;
-    }
-
-    const payload: CreateRoom = { ...this.form };
-
-    this.roomService.create(payload).subscribe({
-      next: () => {
-        this.load(); // Recharge le tableau
-        this.resetForm(); // Réinitialise le formulaire
-        this.error = null;
-      },
-      error: (err: any | HttpErrorResponse) => {
-        this.error = err.error?.message || 'Erreur création chambre';
-      },
-    });
-  }
-
-  // Supprimer une chambre
-  delete(id: string) {
-    if (!confirm('Supprimer cette chambre ?')) return;
-
-    this.roomService.delete(id).subscribe({
-      next: () => this.load(),
-    });
-  }
-
-  // Appliquer les filtres
   applyFilters() {
-    this.filtered = this.rooms.filter(
-      (r) =>
-        (!this.search ||
-          r.roomNumber.toLowerCase().includes(this.search.toLowerCase()) ||
-          r.type.toLowerCase().includes(this.search.toLowerCase())) &&
-        (!this.statusFilter || r.status === this.statusFilter)
+    const term = this.search.toLowerCase();
+    this.filtered = this.rooms.filter(r =>
+      (r.number.toLowerCase().includes(term) || r.type.toLowerCase().includes(term)) &&
+      (this.statusFilter ? r.status === this.statusFilter : true)
     );
   }
 
-  // Réinitialiser le formulaire
-  resetForm() {
-    this.form = {
-      roomNumber: '',
-      type: '',
-      price: 100,
-      status: 'Available',
+  create() {
+    // Validation stricte
+    if (!this.form.number || !this.form.type || this.form.pricePerNight == null) {
+      this.error = 'Tous les champs obligatoires doivent être remplis.';
+      return;
+    }
+    this.error = '';
+
+    const payload = {
+      number: this.form.number,
+      type: this.form.type,
+      pricePerNight: Number(this.form.pricePerNight),
+      description: this.form.description || '',
+      status: this.form.status || 'Available'
     };
+
+    if (this.form.id) {
+      // Edition
+      this.http.put<Room>(`http://localhost:5204/api/Rooms/${this.form.id}`, payload)
+        .subscribe({
+          next: (updatedRoom) => {
+            const index = this.rooms.findIndex(r => r.id === updatedRoom.id);
+            if (index > -1) this.rooms[index] = updatedRoom;
+            this.applyFilters();
+            this.form = {};
+          },
+          error: () => {
+            this.error = 'Erreur lors de la mise à jour de la chambre.';
+          }
+        });
+    } else {
+      // Création
+      this.http.post<Room>('http://localhost:5204/api/Rooms', payload)
+        .subscribe({
+          next: (newRoom) => {
+            this.rooms.push(newRoom);
+            this.applyFilters();
+            this.form = {};
+          },
+          error: () => {
+            this.error = 'Erreur lors de la création de la chambre.';
+          }
+        });
+    }
+  }
+
+  editRoom(id: string) {
+    const room = this.rooms.find(r => r.id === id);
+    if (!room) return;
+    this.form = { ...room };
+  }
+
+  deleteRoom(id: string) {
+    if (!confirm('Voulez-vous vraiment supprimer cette chambre ?')) return;
+
+    this.http.delete(`http://localhost:5204/api/Rooms/${id}`)
+      .subscribe({
+        next: () => {
+          this.rooms = this.rooms.filter(r => r.id !== id);
+          this.applyFilters();
+        },
+        error: () => {
+          this.error = 'Erreur lors de la suppression.';
+        }
+      });
   }
 }
