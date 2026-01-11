@@ -1,81 +1,153 @@
 import { Component, OnInit } from '@angular/core';
+import { ReservationsService } from '../../services/reservations.service';
+import { ClientsService } from '../../services/client.service';
+import { RoomService } from '../../services/room.service';
+
+import { Client } from '../../models/client.model';
+import { Room } from '../../models/room.model';
+import { Reservation, CreateReservation, UpdateReservation } from '../../models/reservation.model';
+
+import { ReservationStatus } from '../../models/reservation-status.enum';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule, HttpParams } from '@angular/common/http';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
-
-interface Reservation {
-  id: string;
-  client: string;
-  room: string;
-  startDate: string;
-  endDate: string;
-  nights: number;
-  status: 'Booked' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
-  price: number;
-}
 
 @Component({
   selector: 'app-reservations',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, SidebarComponent],
+  imports: [CommonModule, FormsModule, SidebarComponent],
   templateUrl: './reservations.component.html',
-  styleUrls: ['./reservations.component.scss']
+  styleUrls: ['./reservations.component.scss'],
 })
 export class ReservationsComponent implements OnInit {
-
+  // ================== DATA ==================
+  clients: Client[] = [];
+  rooms: Room[] = [];
   reservations: Reservation[] = [];
   filtered: Reservation[] = [];
-  search = '';
-  statusFilter = '';
-  dateFrom = '';
-  dateTo = '';
 
-  error: string | null = null;
+  // ================== FORM ==================
+  selectedClientId: string | null = null;
+  selectedRoomId: string | null = null;
+  startDate = '';
+  nights = 1;
+  price = 0;
+  status: ReservationStatus = ReservationStatus.Booked;
 
-  constructor(private http: HttpClient) {}
+  editReservationId: string | null = null;
 
-  ngOnInit() {
+  createStatusOptions = [ReservationStatus.Booked, ReservationStatus.Cancelled];
+
+  updateStatusOptions = Object.values(ReservationStatus);
+
+  constructor(
+    private reservationsService: ReservationsService,
+    private clientsService: ClientsService,
+    private roomService: RoomService
+  ) {}
+
+  // ================== INIT ==================
+  ngOnInit(): void {
+    this.loadClients();
+    this.loadRooms();
     this.loadReservations();
   }
 
-  loadReservations() {
-    let params = new HttpParams();
-    if (this.search) params = params.set('search', this.search);
-    if (this.statusFilter) params = params.set('status', this.statusFilter);
-    if (this.dateFrom) params = params.set('dateFrom', this.dateFrom);
-    if (this.dateTo) params = params.set('dateTo', this.dateTo);
-
-    this.http.get<{ data: Reservation[] }>('http://localhost:5204/api/Reservations', { params }).subscribe({
-      next: res => {
-        this.reservations = res.data || [];
-        this.filtered = [...this.reservations];
-      },
-      error: err => {
-        console.error(err);
-        this.error = 'Impossible de charger les réservations';
-      }
+  // ================== LOAD ==================
+  loadClients(): void {
+    this.clientsService.getAll().subscribe((data) => {
+      this.clients = data;
     });
   }
 
-  applyFilters() {
-    this.filtered = this.reservations.filter(r => {
-      const matchSearch = !this.search || 
-        r.client.toLowerCase().includes(this.search.toLowerCase()) || 
-        r.room.toLowerCase().includes(this.search.toLowerCase());
-      const matchStatus = !this.statusFilter || r.status === this.statusFilter;
-      const sd = r.startDate ? new Date(r.startDate) : null;
-      const matchDateFrom = !this.dateFrom || (sd && sd >= new Date(this.dateFrom));
-      const matchDateTo = !this.dateTo || (sd && sd <= new Date(this.dateTo));
-      return matchSearch && matchStatus && matchDateFrom && matchDateTo;
+  loadRooms(): void {
+    this.roomService.getRooms().subscribe((data) => {
+      this.rooms = data;
     });
   }
 
-  deleteReservation(id: string) {
+  loadReservations(): void {
+    this.reservationsService.getReservations().subscribe((res) => {
+      this.reservations = res.data;
+      this.filtered = [...this.reservations];
+    });
+  }
+
+  // ================== PRICE ==================
+  updatePrice(): void {
+    const room = this.rooms.find((r) => r.id === this.selectedRoomId);
+    this.price = room ? room.pricePerNight * this.nights : 0;
+  }
+
+  // ================== EDIT ==================
+  editReservation(r: Reservation): void {
+    this.editReservationId = r.id;
+    this.selectedClientId = r.client.id;
+    this.selectedRoomId = r.room.id;
+    this.startDate = r.startDate.split('T')[0];
+    this.nights = r.nights;
+    this.price = r.price;
+    this.status = r.status;
+  }
+
+  // ================== RESET ==================
+  resetForm(): void {
+    this.editReservationId = null;
+    this.selectedClientId = null;
+    this.selectedRoomId = null;
+    this.startDate = '';
+    this.nights = 1;
+    this.price = 0;
+    this.status = ReservationStatus.Booked;
+  }
+
+  // ================== SAVE ==================
+  saveReservation(): void {
+    if (!this.selectedClientId || !this.selectedRoomId || !this.startDate) {
+      alert('Veuillez remplir tous les champs obligatoires');
+      return;
+    }
+
+    // ---------- UPDATE ----------
+    if (this.editReservationId) {
+      const payload: UpdateReservation = {
+        clientId: this.selectedClientId,
+        roomId: this.selectedRoomId,
+        startDate: new Date(this.startDate).toISOString(),
+        nights: this.nights,
+        price: this.price,
+        status: this.status,
+      };
+
+      this.reservationsService.update(this.editReservationId, payload).subscribe(() => {
+        this.loadReservations();
+        this.resetForm();
+      });
+    }
+    // ---------- CREATE ----------
+    else {
+      const payload: CreateReservation = {
+        clientId: this.selectedClientId,
+        preferredRoomId: this.selectedRoomId,
+        startDate: new Date(this.startDate).toISOString(),
+        nights: this.nights,
+        price: this.price,
+        status: this.status,
+      };
+
+      this.reservationsService.create(payload).subscribe(() => {
+        this.loadReservations();
+        this.resetForm();
+      });
+    }
+  }
+
+  // ================== DELETE ==================
+  deleteReservation(id: string): void {
     if (!confirm('Supprimer cette réservation ?')) return;
-    this.http.delete(`http://localhost:5204/api/Reservations/${id}`).subscribe({
-      next: () => this.loadReservations(),
-      error: err => console.error('Erreur suppression', err)
+
+    this.reservationsService.delete(id).subscribe(() => {
+      this.loadReservations();
     });
   }
 }

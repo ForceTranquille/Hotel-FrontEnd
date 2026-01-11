@@ -3,5 +3,5 @@ export enum ReservationStatus {
   CheckedIn = 'CheckedIn',
   CheckedOut = 'CheckedOut',
   Cancelled = 'Cancelled',
-  Completed = 'Completed'
+  Completed = 'Completed' // ✅ ajouté
 }

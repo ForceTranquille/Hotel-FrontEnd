@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { saveAs } from 'file-saver';
+import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 interface Invoice {
   id: string;
@@ -16,10 +16,10 @@ interface Invoice {
 
 @Component({
   selector: 'app-invoices',
+  standalone: true,
+  imports: [CommonModule, FormsModule, SidebarComponent],
   templateUrl: './invoices.component.html',
   styleUrls: ['./invoices.component.scss'],
-  standalone: true,
-  imports: [FormsModule, CommonModule, SidebarComponent],
 })
 export class InvoicesComponent implements OnInit {
   invoices: Invoice[] = [];
@@ -27,8 +27,14 @@ export class InvoicesComponent implements OnInit {
   search = '';
   statusFilter = '';
 
-  // Pour le modal d'édition
+  // Modals
+  creatingInvoice = false;
   editingInvoice: Invoice | null = null;
+  payingInvoice: Invoice | null = null;
+
+  // Formulaire création
+  newInvoice = { clientId: '', reservationId: '', totalAmount: 0 };
+  paymentAmount = 0;
 
   constructor(private http: HttpClient) {}
 
@@ -36,32 +42,35 @@ export class InvoicesComponent implements OnInit {
     this.loadInvoices();
   }
 
+  // Chargement factures
   loadInvoices() {
     this.http.get<Invoice[]>('http://localhost:5204/api/Invoices').subscribe({
       next: (res) => {
         this.invoices = res;
         this.applyFilters();
       },
-      error: () => {
-        this.invoices = [];
-        this.filtered = [];
-        alert('Erreur lors du chargement des factures');
-      },
+      error: () => alert('Erreur lors du chargement des factures'),
     });
   }
 
+  // Filtrage
   applyFilters() {
     const term = this.search.toLowerCase();
     this.filtered = this.invoices.filter(
       (i) =>
         i.clientId.toLowerCase().includes(term) &&
-        (this.statusFilter ? (this.statusFilter === 'Paid' ? i.isPaid : !i.isPaid) : true)
+        (this.statusFilter
+          ? this.statusFilter === 'Paid'
+            ? i.isPaid
+            : !i.isPaid
+          : true)
     );
   }
 
+  // Export CSV
   exportCSV() {
     const csv = [
-      ['Client', 'Reservation', 'Date', 'Montant', 'Statut'],
+      ['Client', 'Réservation', 'Date', 'Montant', 'Statut'],
       ...this.filtered.map((i) => [
         i.clientId,
         i.reservationId ?? '',
@@ -76,6 +85,7 @@ export class InvoicesComponent implements OnInit {
     saveAs(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'invoices.csv');
   }
 
+  // Supprimer facture
   deleteInvoice(id: string) {
     if (!confirm('Voulez-vous vraiment supprimer cette facture ?')) return;
 
@@ -84,26 +94,47 @@ export class InvoicesComponent implements OnInit {
         this.invoices = this.invoices.filter((i) => i.id !== id);
         this.applyFilters();
       },
-      error: () => alert('Erreur lors de la suppression de la facture'),
+      error: () => alert('Erreur lors de la suppression'),
     });
   }
 
-  // ----------------- Modal Edition -----------------
-  openEditModal(invoice: Invoice) {
-    this.editingInvoice = { ...invoice }; // clone pour ne pas modifier directement
+  // ---------- Création ----------
+  openCreateModal() {
+    this.creatingInvoice = true;
+    this.newInvoice = { clientId: '', reservationId: '', totalAmount: 0 };
   }
 
-  closeModal() {
+  closeCreateModal() {
+    this.creatingInvoice = false;
+  }
+
+  createInvoice() {
+    if (!this.newInvoice.clientId || this.newInvoice.totalAmount <= 0) {
+      alert('Veuillez remplir le client et le montant');
+      return;
+    }
+
+    this.http.post('http://localhost:5204/api/Invoices', this.newInvoice).subscribe({
+      next: () => {
+        alert('Facture créée !');
+        this.closeCreateModal();
+        this.loadInvoices();
+      },
+      error: () => alert('Erreur lors de la création de la facture'),
+    });
+  }
+
+  // ---------- Edition ----------
+  openEditModal(invoice: Invoice) {
+    this.editingInvoice = { ...invoice };
+  }
+
+  closeEditModal() {
     this.editingInvoice = null;
   }
 
-  saveModal() {
+  saveEdit() {
     if (!this.editingInvoice) return;
-
-    if (this.editingInvoice.totalAmount < 0) {
-      alert('Le montant doit être supérieur ou égal à 0');
-      return;
-    }
 
     this.http
       .put(`http://localhost:5204/api/Invoices/${this.editingInvoice.id}`, {
@@ -115,9 +146,39 @@ export class InvoicesComponent implements OnInit {
           const index = this.invoices.findIndex((i) => i.id === this.editingInvoice!.id);
           if (index !== -1) this.invoices[index] = { ...this.editingInvoice! };
           this.applyFilters();
-          this.closeModal();
+          this.closeEditModal();
         },
-        error: () => alert('Erreur lors de la mise à jour de la facture'),
+        error: () => alert('Erreur lors de la mise à jour'),
       });
+  }
+
+  // ---------- Paiement ----------
+  openPaymentModal(invoice: Invoice) {
+    this.payingInvoice = invoice;
+    this.paymentAmount = invoice.totalAmount;
+  }
+
+  closePaymentModal() {
+    this.payingInvoice = null;
+    this.paymentAmount = 0;
+  }
+
+  confirmPayment() {
+    if (!this.payingInvoice) return;
+
+    const dto = {
+      invoiceId: this.payingInvoice.id,
+      amount: this.paymentAmount,
+      paidAt: new Date().toISOString(),
+    };
+
+    this.http.post(`http://localhost:5204/api/Payments`, dto).subscribe({
+      next: () => {
+        alert('Paiement effectué !');
+        this.closePaymentModal();
+        this.loadInvoices();
+      },
+      error: () => alert('Erreur lors du paiement'),
+    });
   }
 }

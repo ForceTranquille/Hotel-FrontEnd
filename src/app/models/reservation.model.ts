@@ -1,4 +1,6 @@
 import { ReservationStatus } from './reservation-status.enum';
+import { CreateReservationStatus } from './CreateReservationStatus';
+import { UpdateReservationStatus } from './UpdateReservationStatus';
 
 export interface Client {
   id: string;
@@ -9,32 +11,45 @@ export interface Room {
   id: string;
   number: string;
   type?: string;
-  price: number;        // ✅ price obligatoire
-  status?: string;
+  price: number;
+}
+
+// Interface pour la création
+export interface CreateReservation {
+  clientId: string;
+  preferredRoomId?: string | null;
+  startDate: string;
+  nights: number;
+  price: number;
+  status: string; // ⚡ string pour envoyer à .NET
 }
 
 
-export type CreateReservationStatus =
-  ReservationStatus.Booked |
-  ReservationStatus.Cancelled |
-  ReservationStatus.Completed;
 
+// Interface pour la mise à jour
+
+ // <-- changer ici
+export interface UpdateReservation {
+  clientId?: string;
+  roomId?: string | null;
+  startDate?: string;
+  nights?: number;
+  price?: number;
+  status?: string; // <-- string, pas enum
+}
+
+
+
+
+
+// Interface pour les réservations récupérées
 export interface Reservation {
   id: string;
   client: Client;
   room: Room;
   startDate: string;
+  endDate: string;
   nights: number;
-  endDate?: string;
   status: ReservationStatus;
   price: number;
-}
-
-export interface CreateReservation {
-  clientId: string;
-  preferredRoomId: string;
-  startDate: string;
-  nights: number;
-  price: number;
-  status: CreateReservationStatus;
 }
