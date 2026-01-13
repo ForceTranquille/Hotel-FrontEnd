@@ -85,3 +85,7 @@ th, td {
     padding: 1rem;
   }
 }
+select option:disabled {
+  color: #999;
+  background: #f3f3f3;
+}

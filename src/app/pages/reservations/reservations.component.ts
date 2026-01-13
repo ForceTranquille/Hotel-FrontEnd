@@ -1,15 +1,20 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
 import { ReservationsService } from '../../services/reservations.service';
 import { ClientsService } from '../../services/client.service';
 import { RoomService } from '../../services/room.service';
 
 import { Client } from '../../models/client.model';
 import { Room } from '../../models/room.model';
-import { Reservation, CreateReservation, UpdateReservation } from '../../models/reservation.model';
+import {
+  Reservation,
+  CreateReservation,
+  UpdateReservation
+} from '../../models/reservation.model';
 
 import { ReservationStatus } from '../../models/reservation-status.enum';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 @Component({
@@ -20,6 +25,7 @@ import { SidebarComponent } from '../../components/sidebar/sidebar.component';
   styleUrls: ['./reservations.component.scss'],
 })
 export class ReservationsComponent implements OnInit {
+
   // ================== DATA ==================
   clients: Client[] = [];
   rooms: Room[] = [];
@@ -36,7 +42,13 @@ export class ReservationsComponent implements OnInit {
 
   editReservationId: string | null = null;
 
-  createStatusOptions = [ReservationStatus.Booked, ReservationStatus.Cancelled];
+  createStatusOptions = [
+    ReservationStatus.Booked,
+    ReservationStatus.Cancelled,
+    ReservationStatus.CheckedIn,
+    ReservationStatus.CheckedOut,
+    ReservationStatus.Completed
+  ];
 
   updateStatusOptions = Object.values(ReservationStatus);
 
@@ -55,19 +67,19 @@ export class ReservationsComponent implements OnInit {
 
   // ================== LOAD ==================
   loadClients(): void {
-    this.clientsService.getAll().subscribe((data) => {
+    this.clientsService.getAll().subscribe(data => {
       this.clients = data;
     });
   }
 
   loadRooms(): void {
-    this.roomService.getRooms().subscribe((data) => {
+    this.roomService.getRooms().subscribe(data => {
       this.rooms = data;
     });
   }
 
   loadReservations(): void {
-    this.reservationsService.getReservations().subscribe((res) => {
+    this.reservationsService.getReservations().subscribe(res => {
       this.reservations = res.data;
       this.filtered = [...this.reservations];
     });
@@ -75,8 +87,34 @@ export class ReservationsComponent implements OnInit {
 
   // ================== PRICE ==================
   updatePrice(): void {
-    const room = this.rooms.find((r) => r.id === this.selectedRoomId);
+    const room = this.rooms.find(r => r.id === this.selectedRoomId);
     this.price = room ? room.pricePerNight * this.nights : 0;
+  }
+
+  // ================== AVAILABILITY ==================
+  isRoomAvailable(roomId: string): boolean {
+    if (!this.startDate || this.nights <= 0) return true;
+
+    const start = new Date(this.startDate);
+    const end = new Date(start);
+    end.setDate(start.getDate() + this.nights);
+
+    return !this.reservations.some(r => {
+      // même chambre ?
+      if (r.room.id !== roomId) return false;
+
+      // ⚠️ ignore la réservation en cours d’édition
+      if (this.editReservationId && r.id === this.editReservationId) {
+        return false;
+      }
+
+      const rStart = new Date(r.startDate);
+      const rEnd = new Date(rStart);
+      rEnd.setDate(rStart.getDate() + r.nights);
+
+      // chevauchement
+      return start < rEnd && end > rStart;
+    });
   }
 
   // ================== EDIT ==================
@@ -108,6 +146,11 @@ export class ReservationsComponent implements OnInit {
       return;
     }
 
+    if (!this.isRoomAvailable(this.selectedRoomId)) {
+      alert('Cette chambre est indisponible pour les dates choisies');
+      return;
+    }
+
     // ---------- UPDATE ----------
     if (this.editReservationId) {
       const payload: UpdateReservation = {
@@ -119,11 +162,14 @@ export class ReservationsComponent implements OnInit {
         status: this.status,
       };
 
-      this.reservationsService.update(this.editReservationId, payload).subscribe(() => {
-        this.loadReservations();
-        this.resetForm();
-      });
+      this.reservationsService
+        .update(this.editReservationId, payload)
+        .subscribe(() => {
+          this.loadReservations();
+          this.resetForm();
+        });
     }
+
     // ---------- CREATE ----------
     else {
       const payload: CreateReservation = {

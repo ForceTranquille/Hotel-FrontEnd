@@ -4,17 +4,18 @@
   <div class="dashboard-main">
     <div class="dashboard-card reservations-card">
 
-      <!-- TOPBAR -->
+      <!-- ===== HEADER ===== -->
       <div class="dashboard-card-header">
         <h2>📅 Gestion des Réservations</h2>
         <p>Créer, modifier et supprimer des réservations</p>
       </div>
 
-      <!-- FORMULAIRE -->
-      <h4>Ajouter / Modifier Réservation</h4>
+      <!-- ===== FORMULAIRE ===== -->
+      <h4>Ajouter / Modifier une réservation</h4>
+
       <form class="form-grid" (ngSubmit)="saveReservation()">
 
-        <!-- Client -->
+        <!-- CLIENT -->
         <select [(ngModel)]="selectedClientId" name="client" required>
           <option [ngValue]="null">-- Sélectionner un client --</option>
           <option *ngFor="let c of clients" [ngValue]="c.id">
@@ -22,20 +23,7 @@
           </option>
         </select>
 
-        <!-- Chambre -->
-        <select
-          [(ngModel)]="selectedRoomId"
-          name="room"
-          (ngModelChange)="updatePrice()"
-          required
-        >
-          <option [ngValue]="null">-- Sélectionner une chambre --</option>
-          <option *ngFor="let r of rooms" [ngValue]="r.id">
-            Chambre {{ r.number }} ({{ r.pricePerNight }} $ / nuit)
-          </option>
-        </select>
-
-        <!-- Date de début -->
+        <!-- DATE DE DÉBUT -->
         <input
           type="date"
           [(ngModel)]="startDate"
@@ -44,7 +32,7 @@
           required
         />
 
-        <!-- Nombre de nuits -->
+        <!-- NOMBRE DE NUITS -->
         <input
           type="number"
           min="1"
@@ -54,7 +42,28 @@
           required
         />
 
-        <!-- Prix total -->
+        <!-- CHAMBRE -->
+        <select
+          [(ngModel)]="selectedRoomId"
+          name="room"
+          (change)="updatePrice()"
+          [disabled]="!startDate || nights <= 0"
+          required
+        >
+          <option [ngValue]="null">-- Sélectionner une chambre --</option>
+
+          <option
+            *ngFor="let r of rooms"
+            [ngValue]="r.id"
+            [disabled]="!isRoomAvailable(r.id)"
+          >
+            Chambre {{ r.number }} —
+            {{ r.pricePerNight }} $ / nuit
+            {{ isRoomAvailable(r.id) ? '✅ Disponible' : '❌ Indisponible' }}
+          </option>
+        </select>
+
+        <!-- PRIX TOTAL -->
         <input
           type="number"
           [value]="price"
@@ -62,7 +71,7 @@
           placeholder="Prix total"
         />
 
-        <!-- Status -->
+        <!-- STATUS -->
         <select [(ngModel)]="status" name="status">
           <option
             *ngFor="let s of editReservationId ? updateStatusOptions : createStatusOptions"
@@ -72,19 +81,21 @@
           </option>
         </select>
 
-        <!-- Boutons -->
+        <!-- BOUTONS -->
         <div class="form-buttons">
           <button type="submit" class="btn-primary">
             {{ editReservationId ? 'Mettre à jour' : 'Créer' }}
           </button>
+
           <button type="button" class="btn-danger" (click)="resetForm()">
             Annuler
           </button>
         </div>
       </form>
 
-      <!-- TABLE -->
+      <!-- ===== TABLE ===== -->
       <h4>Liste des réservations</h4>
+
       <div class="table-responsive">
         <table class="table">
           <thead>
@@ -106,7 +117,7 @@
               <td>{{ r.startDate | date:'yyyy-MM-dd' }}</td>
               <td>{{ r.endDate | date:'yyyy-MM-dd' }}</td>
               <td>{{ r.nights }}</td>
-              <td>{{ r.price | currency:'USD' }}</td>
+              <td>{{ r.price | currency:'CAD' }}</td>
               <td>
                 <button class="btn-primary" (click)="editReservation(r)">✏️</button>
                 <button class="btn-danger" (click)="deleteReservation(r.id)">🗑</button>
@@ -119,6 +130,7 @@
           Aucune réservation trouvée
         </p>
       </div>
+
     </div>
   </div>
 </div>
