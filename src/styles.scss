@@ -1,18 +1,72 @@
-/* 1️⃣ Import Bootstrap */
 @use "bootstrap/scss/bootstrap";
 
-/* 2️⃣ Tes styles personnalisés */
-.page-header {
-  margin-bottom: 24px;
+/* Dashboard général */
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  background: #f3f4f6;
+}
 
-  h1 {
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin: 0;
-  }
+.dashboard-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 2rem;
+}
 
-  p {
-    color: #6b7280;
-    margin: 0;
-  }
+.dashboard-card {
+  width: 100%;
+  max-width: 1200px;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Modals globaux */
+/* Modals globaux */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000 !important; /* doit être plus haut que dashboard */
+}
+
+.modal {
+  background-color: #fff !important;
+  color: #111827;
+  padding: 2rem;
+  border-radius: 1rem;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  z-index: 10001 !important;
+}
+
+.modal select,
+.modal input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+}
+
+.modal .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* S'assurer que les parents ne coupent pas le modal */
+.dashboard-wrapper,
+.dashboard-main,
+.dashboard-card {
+  overflow: visible !important;
 }

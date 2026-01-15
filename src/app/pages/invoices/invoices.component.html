@@ -6,9 +6,29 @@
 
       <div class="dashboard-card-header">
         <h2>🧾 Factures</h2>
-        <button (click)="openCreateModal()" class="btn btn-primary">➕ Créer une facture</button>
       </div>
 
+      <!-- FORMULAIRE CREATION DANS LA CARD -->
+      <div class="form-grid">
+        <select [(ngModel)]="newInvoice.clientId" (change)="updateAmount()">
+          <option value="">-- Sélectionner un client --</option>
+          <option *ngFor="let c of clients" [value]="c.id">{{ c.fullName }}</option>
+        </select>
+
+  <select [(ngModel)]="newInvoice.reservationId" (change)="updateAmount()">
+  <option value="">-- Sélectionner une réservation --</option>
+  <option *ngFor="let r of filteredReservations" [value]="r.id">
+    {{ getClientName(r.clientId) }} - {{ r.reservationNumber }} ({{ r.totalAmount | currency:'EUR' }})
+  </option>
+</select>
+
+
+        <input type="number" [(ngModel)]="newInvoice.totalAmount" placeholder="Montant" readonly />
+
+        <button class="btn btn-primary" (click)="createInvoice()">Créer</button>
+      </div>
+
+      <!-- FILTRES -->
       <div class="filters">
         <input
           type="text"
@@ -24,6 +44,7 @@
         <button (click)="exportCSV()">⬇ Export CSV</button>
       </div>
 
+      <!-- TABLEAU -->
       <div class="table-responsive">
         <table>
           <thead>
@@ -38,57 +59,33 @@
           </thead>
           <tbody>
             <tr *ngFor="let i of filtered">
-              <td>{{ i.clientId }}</td>
-              <td>{{ i.reservationId || '-' }}</td>
+              <td>{{ getClientName(i.clientId) }}</td>
+              <td>{{ i.reservationId ? getReservationNumber(i.reservationId) : '-' }}</td>
               <td>{{ i.createdAt | date:'dd/MM/yyyy' }}</td>
-              <td>{{ i.totalAmount | currency:'EUR' }}</td>
+
+              <!-- EDITION INLINE -->
               <td>
-                <span [class.paid]="i.isPaid">
-                  {{ i.isPaid ? 'Payée' : 'En attente' }}
-                </span>
+                <input *ngIf="editingInvoice?.id === i.id" type="number" [(ngModel)]="editingInvoice!.totalAmount" />
+                <span *ngIf="editingInvoice?.id !== i.id">{{ i.totalAmount | currency:'EUR' }}</span>
               </td>
+              <td>
+                <input *ngIf="editingInvoice?.id === i.id" type="checkbox" [(ngModel)]="editingInvoice!.isPaid" />
+                <span *ngIf="editingInvoice?.id !== i.id">{{ i.isPaid ? 'Payée' : 'En attente' }}</span>
+              </td>
+
+              <!-- ACTIONS -->
               <td class="actions">
-                <button (click)="openEditModal(i)">✏️</button>
-                <button *ngIf="!i.isPaid" (click)="openPaymentModal(i)">💳</button>
-                <button (click)="deleteInvoice(i.id)">🗑</button>
+                <button *ngIf="editingInvoice?.id !== i.id" (click)="openEdit(i)">✏️</button>
+                <button *ngIf="editingInvoice?.id === i.id" (click)="saveEdit()">💾</button>
+                <button *ngIf="editingInvoice?.id === i.id" (click)="cancelEdit()">❌</button>
+                <button *ngIf="!i.isPaid && editingInvoice?.id !== i.id" (click)="openPaymentModal(i)">💳</button>
+                <button *ngIf="editingInvoice?.id !== i.id" (click)="deleteInvoice(i.id)">🗑</button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
 
-    </div>
-  </div>
-</div>
-
-<!-- MODAL CRÉATION -->
-<div class="modal-backdrop" *ngIf="creatingInvoice">
-  <div class="modal">
-    <h3>Créer une facture</h3>
-    <input type="text" [(ngModel)]="newInvoice.clientId" placeholder="Client" />
-    <input type="text" [(ngModel)]="newInvoice.reservationId" placeholder="Réservation (optionnel)" />
-    <input type="number" [(ngModel)]="newInvoice.totalAmount" placeholder="Montant" />
-
-    <div class="actions">
-      <button (click)="createInvoice()">Créer</button>
-      <button (click)="closeCreateModal()">Annuler</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL ÉDITION -->
-<div class="modal-backdrop" *ngIf="editingInvoice">
-  <div class="modal">
-    <h3>Modifier facture</h3>
-    <input type="number" [(ngModel)]="editingInvoice!.totalAmount" placeholder="Montant" />
-    <label>
-      <input type="checkbox" [(ngModel)]="editingInvoice!.isPaid" />
-      Payée
-    </label>
-
-    <div class="actions">
-      <button (click)="saveEdit()">Sauvegarder</button>
-      <button (click)="closeEditModal()">Annuler</button>
     </div>
   </div>
 </div>
@@ -100,7 +97,6 @@
     <p>Facture : {{ payingInvoice.id }}</p>
     <p>Total : {{ payingInvoice.totalAmount | currency:'EUR' }}</p>
     <input type="number" [(ngModel)]="paymentAmount" placeholder="Montant payé" />
-
     <div class="actions">
       <button (click)="confirmPayment()">Confirmer</button>
       <button (click)="closePaymentModal()">Annuler</button>
