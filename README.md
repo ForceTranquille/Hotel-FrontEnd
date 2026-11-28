@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏨 Hotel-FrontEnd
+# 🏨 HotelSolution-Web
 
 **Interface de gestion hôtelière en Angular 21**: réservations, chambres, clients, facturation et tableau de bord, connectée à une API ASP.NET Core sécurisée par JWT.
 
@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)](https://rxjs.dev)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)](https://getbootstrap.com)
-[![API](https://img.shields.io/badge/Backend-HotelSolution_.NET_10-512BD4?logo=dotnet&logoColor=white)](https://github.com/ForceTranquille/HotelSolution)
+[![API](https://img.shields.io/badge/Backend-HotelSolution_.NET_10-512BD4?logo=dotnet&logoColor=white)](https://github.com/ForceTranquille/HotelSolution-API)
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
 <sub>Tableau de bord, avec des données de démonstration.</sub>
@@ -88,11 +88,11 @@ provideZoneChangeDetection({ eventCoalescing: true }),
 
 ## Démarrage
 
-**Prérequis :** Node.js 20 ou plus, et l'API **[HotelSolution](https://github.com/ForceTranquille/HotelSolution)** lancée sur `http://localhost:5204`.
+**Prérequis :** Node.js 20 ou plus, et l'API **[HotelSolution-API](https://github.com/ForceTranquille/HotelSolution-API)** lancée sur `http://localhost:5204`.
 
 ```bash
-git clone https://github.com/ForceTranquille/Hotel-FrontEnd.git
-cd Hotel-FrontEnd
+git clone https://github.com/ForceTranquille/HotelSolution-Web.git
+cd HotelSolution-Web
 npm install
 npm start          # http://localhost:4200
 ```
