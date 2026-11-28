@@ -1,11 +1,10 @@
 <div class="dashboard-wrapper">
-  <app-sidebar></app-sidebar>
 
   <div class="dashboard-main">
     <div class="dashboard-card">
 
       <div class="dashboard-card-header">
-        <h2>🧾 Factures</h2>
+        <h2>Factures</h2>
       </div>
 
       <!-- FORMULAIRE CREATION DANS LA CARD -->
@@ -18,7 +17,7 @@
   <select [(ngModel)]="newInvoice.reservationId" (change)="updateAmount()">
   <option value="">-- Sélectionner une réservation --</option>
   <option *ngFor="let r of filteredReservations" [value]="r.id">
-    {{ getClientName(r.clientId) }} - {{ r.reservationNumber }} ({{ r.totalAmount | currency:'EUR' }})
+    {{ getClientName(r.clientId) }} - {{ r.reservationNumber }} ({{ r.totalAmount | currency }})
   </option>
 </select>
 
@@ -66,7 +65,7 @@
               <!-- EDITION INLINE -->
               <td>
                 <input *ngIf="editingInvoice?.id === i.id" type="number" [(ngModel)]="editingInvoice!.totalAmount" />
-                <span *ngIf="editingInvoice?.id !== i.id">{{ i.totalAmount | currency:'EUR' }}</span>
+                <span *ngIf="editingInvoice?.id !== i.id">{{ i.totalAmount | currency }}</span>
               </td>
               <td>
                 <input *ngIf="editingInvoice?.id === i.id" type="checkbox" [(ngModel)]="editingInvoice!.isPaid" />
@@ -95,7 +94,7 @@
   <div class="modal">
     <h3>Paiement</h3>
     <p>Facture : {{ payingInvoice.id }}</p>
-    <p>Total : {{ payingInvoice.totalAmount | currency:'EUR' }}</p>
+    <p>Total : {{ payingInvoice.totalAmount | currency }}</p>
     <input type="number" [(ngModel)]="paymentAmount" placeholder="Montant payé" />
     <div class="actions">
       <button (click)="confirmPayment()">Confirmer</button>

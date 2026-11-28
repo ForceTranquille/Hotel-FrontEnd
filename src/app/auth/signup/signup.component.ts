@@ -1,13 +1,14 @@
+import { environment } from '../../../environments/environment';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-signup',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HttpClientModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './signup.component.html',
   styleUrls: ['./signup.component.scss']
 })
@@ -38,7 +39,7 @@ export class SignupComponent {
       return;
     }
 
-    this.http.post('http://localhost:5204/api/auth/signup', { userName, email, password, role })
+    this.http.post(`${environment.apiUrl}/Auth/signup`, { userName, email, password, role })
       .subscribe({
         next: () => {
           console.log('Inscription réussie');

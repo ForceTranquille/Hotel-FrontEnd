@@ -15,12 +15,11 @@ import {
 } from '../../models/reservation.model';
 
 import { ReservationStatus } from '../../models/reservation-status.enum';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-reservations',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './reservations.component.html',
   styleUrls: ['./reservations.component.scss'],
 })
