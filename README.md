@@ -4,6 +4,7 @@
 
 **Interface de gestion hôtelière en Angular 21**: réservations, chambres, clients, facturation et tableau de bord, connectée à une API ASP.NET Core sécurisée par JWT.
 
+[![CI](https://github.com/ForceTranquille/HotelSolution-Web/actions/workflows/ci.yml/badge.svg)](https://github.com/ForceTranquille/HotelSolution-Web/actions/workflows/ci.yml)
 [![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)](https://rxjs.dev)
