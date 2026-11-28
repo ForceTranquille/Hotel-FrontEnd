@@ -1,47 +1,75 @@
-<div class="dashboard-wrapper">
+<div class="page">
+  <p class="page-intro">Enregistrez les clients de l'hôtel pour leur associer des réservations et des factures.</p>
 
-  <div class="dashboard-main">
-    <div class="dashboard-card clients-card">
-      <!-- TOPBAR -->
-      <div class="dashboard-card-header">
-<h2>Gestion des Clients</h2>
-        <p>Ajouter, modifier et supprimer des clients</p>
+  <!-- FORMULAIRE -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="material-icons">person_add</span>Nouveau client</h2>
+
+    <form (ngSubmit)="createClient()">
+      <div class="form-row">
+        <div>
+          <label class="form-label" for="fullName">Nom complet</label>
+          <input id="fullName" class="form-control" type="text" [(ngModel)]="form.fullName" name="fullName" placeholder="Sophie Tremblay" required />
+        </div>
+        <div>
+          <label class="form-label" for="email">Courriel</label>
+          <input id="email" class="form-control" type="email" [(ngModel)]="form.email" name="email" placeholder="sophie@exemple.com" />
+        </div>
+        <div>
+          <label class="form-label" for="phone">Téléphone</label>
+          <input id="phone" class="form-control" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="514 555-0123" />
+        </div>
       </div>
 
-      <!-- FORMULAIRE -->
-      <h4>Ajouter / Modifier Client</h4>
-      <form class="form-grid" (ngSubmit)="createClient()">
-        <input type="text" [(ngModel)]="form.fullName" name="fullName" placeholder="Nom complet" required />
-        <input type="email" [(ngModel)]="form.email" name="email" placeholder="Email" />
-        <input type="text" [(ngModel)]="form.phone" name="phone" placeholder="Téléphone" />
-        <button type="submit" class="btn-primary">Enregistrer</button>
-      </form>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <span class="material-icons">add</span> Ajouter le client
+        </button>
+      </div>
+    </form>
+  </section>
 
-      <!-- TABLE DES CLIENTS -->
-      <h4>Liste des clients</h4>
-      <div class="table-responsive">
-        <table class="table">
-          <thead>
+  <!-- LISTE -->
+  <section class="panel p-0">
+    <header class="panel-head">
+      <h2>Clients <span class="count">{{ clients.length }}</span></h2>
+    </header>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Courriel</th>
+            <th>Téléphone</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clients; track c.id) {
             <tr>
-              <th>Nom</th>
-              <th>Email</th>
-              <th>Téléphone</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let c of clients">
-              <td>{{ c.fullName }}</td>
-              <td>{{ c.email }}</td>
-              <td>{{ c.phone }}</td>
-              <td>
-                <button class="btn-danger" (click)="deleteClient(c.id!)">Supprimer</button>
+              <td class="fw-semibold">{{ c.fullName }}</td>
+              <td>{{ c.email || '—' }}</td>
+              <td>{{ c.phone || '—' }}</td>
+              <td class="text-end">
+                <button class="icon-btn danger" title="Supprimer" (click)="deleteClient(c.id!)">
+                  <span class="material-icons">delete_outline</span>
+                </button>
               </td>
             </tr>
-          </tbody>
-        </table>
-        <p *ngIf="!clients.length" class="empty">Aucun client trouvé</p>
-      </div>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <div class="empty">
+                  <span class="material-icons">groups</span>
+                  <p class="mb-1 fw-semibold">Aucun client</p>
+                  <p class="text-muted small mb-0">Ajoutez votre premier client avec le formulaire ci-dessus.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-  </div>
+  </section>
 </div>
