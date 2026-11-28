@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { Room, CreateRoom } from '../models/room.model';
   providedIn: 'root'
 })
 export class RoomService {
-  private apiUrl = 'http://localhost:5204/api/Rooms';
+  private apiUrl = `${environment.apiUrl}/Rooms`;
 
   constructor(private http: HttpClient) {}
 
