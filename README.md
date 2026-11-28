@@ -34,7 +34,7 @@
 | **Tableau de bord** | Nombre de réservations, revenus, clients uniques, **taux d'occupation du jour** calculé sur les chambres réelles, arrivées par jour (ApexCharts), filtres combinés et export CSV |
 | **Réservations** | Création, modification, suppression ; la disponibilité est vérifiée côté API |
 | **Chambres** | Gestion du parc : numéro, type, prix par nuit, statut |
-| **Clients** | Fiches clients : ajout, modification, suppression |
+| **Clients** | Fiches clients : ajout et suppression |
 | **Factures** | Création et édition, enregistrement des paiements |
 | **Authentification** | Inscription, connexion, déconnexion ; écrans réservés aux utilisateurs connectés |
 
