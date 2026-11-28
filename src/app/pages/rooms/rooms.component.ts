@@ -3,7 +3,6 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 interface Room {
   id: string;
@@ -19,7 +18,7 @@ interface Room {
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss'],
   standalone: true,
-  imports: [FormsModule, CommonModule, SidebarComponent]
+  imports: [FormsModule, CommonModule]
 })
 export class RoomsComponent implements OnInit {
 

@@ -1,4 +1,14 @@
 <header class="topbar">
-  <div class="title">Dashboard Hôtel</div>
-  <div class="user">👤 Admin</div>
+  <div>
+    <h1 class="page-title">{{ title() }}</h1>
+    <p class="page-date">{{ today | date:'EEEE d MMMM y' : '' : 'fr' }}</p>
+  </div>
+
+  <div class="user">
+    <span class="avatar">{{ initials }}</span>
+    <span class="user-text">
+      <strong>{{ email }}</strong>
+      <small>{{ role }}</small>
+    </span>
+  </div>
 </header>

@@ -1,185 +1,152 @@
-<div class="dashboard-wrapper">
+<div class="dash">
 
-  <!-- SIDEBAR -->
-  <app-sidebar></app-sidebar>
-
-  <!-- MAIN -->
-  <div class="dashboard-main">
-
-    <div class="dashboard-card">
-
-      <div class="container-fluid px-0">
-
-        <!-- HEADER -->
-        <div class="mb-4">
-          <h1 class="fw-bold">Dashboard Hôtel</h1>
-          <p class="text-muted mb-0">Vue globale des réservations</p>
-        </div>
-
-        <!-- KPI -->
-        <div class="row g-3 mb-4">
-          <div class="col-xl-3 col-md-6">
-            <div class="card shadow-sm border-0 h-100">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <small class="text-muted">Réservations</small>
-                  <h2 class="fw-bold mb-0">{{ filtered.length }}</h2>
-                </div>
-                <div class="icon-circle bg-primary text-white">📅</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6">
-            <div class="card shadow-sm border-0 bg-success text-white h-100">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <small>Revenus</small>
-                  <h2 class="fw-bold mb-0">{{ totalRevenue }} $</h2>
-                </div>
-                <div class="icon-circle bg-white text-success">💰</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6">
-            <div class="card shadow-sm border-0 bg-info text-white h-100">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <small>Clients uniques</small>
-                  <h2 class="fw-bold mb-0">{{ uniqueClients }}</h2>
-                </div>
-                <div class="icon-circle bg-white text-info">👤</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-xl-3 col-md-6">
-            <div class="card shadow-sm border-0 bg-warning h-100">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <small>Taux occupation</small>
-                  <h2 class="fw-bold mb-0">78%</h2>
-                </div>
-                <div class="icon-circle bg-dark text-white">🏨</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- FILTRES -->
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <div class="row g-3 align-items-end">
-
-              <div class="col-lg-4 col-md-6">
-                <label class="form-label">Client / Chambre</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  placeholder="Rechercher..."
-                  [(ngModel)]="search"
-                  (input)="applyFilters()">
-              </div>
-
-              <div class="col-lg-2 col-md-6">
-                <label class="form-label">Statut</label>
-                <select
-                  class="form-select"
-                  [(ngModel)]="statusFilter"
-                  (change)="applyFilters()">
-                  <option value="">Tous</option>
-                  <option value="Booked">Booked</option>
-                  <option value="CheckedIn">Checked-in</option>
-                  <option value="CheckedOut">Checked-out</option>
-                  <option value="Cancelled">Annulé</option>
-                </select>
-              </div>
-
-              <div class="col-lg-2 col-md-6">
-                <label class="form-label">Date début</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  [(ngModel)]="dateFrom"
-                  (change)="applyFilters()">
-              </div>
-
-              <div class="col-lg-2 col-md-6">
-                <label class="form-label">Date fin</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  [(ngModel)]="dateTo"
-                  (change)="applyFilters()">
-              </div>
-
-              <div class="col-lg-2 col-md-12">
-                <button
-                  class="btn btn-success w-100"
-                  (click)="exportCSV()">
-                  ⬇ Export CSV
-                </button>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- TABLE -->
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>Client</th>
-                  <th>Chambre</th>
-                  <th>Arrivée</th>
-                  <th>Départ</th>
-                  <th>Statut</th>
-                  <th class="text-end">Prix</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let r of filtered">
-                  <td>{{ r.client }}</td>
-                  <td>{{ r.room }}</td>
-                  <td>{{ r.startDate | date:'dd/MM/yyyy' }}</td>
-                  <td>{{ r.endDate | date:'dd/MM/yyyy' }}</td>
-                  <td>
-                    <span class="badge" [ngClass]="{
-                      'bg-primary': r.status==='Booked',
-                      'bg-success': r.status==='CheckedIn',
-                      'bg-secondary': r.status==='CheckedOut',
-                      'bg-danger': r.status==='Cancelled'
-                    }">
-                      {{ r.status }}
-                    </span>
-                  </td>
-                  <td class="text-end fw-bold">{{ r.price }} $</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- CHART -->
-        <div class="card shadow-sm border-0">
-          <div class="card-body">
-            <h5 class="fw-bold mb-3">📈 Réservations par jour</h5>
-            <div class="chart-wrapper">
-              <apx-chart
-                [series]="chartOptions.series"
-                [chart]="chartOptions.chart"
-                [xaxis]="chartOptions.xaxis"
-                [title]="chartOptions.title">
-              </apx-chart>
-            </div>
-          </div>
-        </div>
-
+  <!-- KPI -->
+  <section class="kpis">
+    <article class="kpi">
+      <span class="kpi-icon indigo"><span class="material-icons">event_available</span></span>
+      <div>
+        <p class="kpi-label">Réservations</p>
+        <p class="kpi-value">{{ filtered.length }}</p>
       </div>
+    </article>
 
+    <article class="kpi">
+      <span class="kpi-icon green"><span class="material-icons">payments</span></span>
+      <div>
+        <p class="kpi-label">Revenus</p>
+        <p class="kpi-value">{{ totalRevenue | currency:'CAD':'symbol-narrow':'1.0-0' }}</p>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <span class="kpi-icon sky"><span class="material-icons">groups</span></span>
+      <div>
+        <p class="kpi-label">Clients uniques</p>
+        <p class="kpi-value">{{ uniqueClients }}</p>
+      </div>
+    </article>
+
+    <article class="kpi">
+      <span class="kpi-icon amber"><span class="material-icons">hotel</span></span>
+      <div class="w-100">
+        <p class="kpi-label">Occupation aujourd'hui</p>
+        @if (occupancyRate !== null) {
+          <p class="kpi-value">{{ occupancyRate }} %</p>
+          <div class="progress" role="progressbar" [attr.aria-valuenow]="occupancyRate" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" [style.width.%]="occupancyRate"></div>
+          </div>
+          <p class="kpi-hint">{{ occupiedRooms }} / {{ totalRooms }} chambres</p>
+        } @else {
+          <p class="kpi-value">—</p>
+          <p class="kpi-hint">Aucune chambre enregistrée</p>
+        }
+      </div>
+    </article>
+  </section>
+
+  <!-- FILTRES -->
+  <section class="panel filters">
+    <div class="field grow">
+      <label class="form-label" for="search">Client ou chambre</label>
+      <div class="input-icon">
+        <span class="material-icons">search</span>
+        <input id="search" type="text" class="form-control" placeholder="Rechercher…"
+               [(ngModel)]="search" (input)="applyFilters()">
+      </div>
     </div>
+
+    <div class="field">
+      <label class="form-label" for="status">Statut</label>
+      <select id="status" class="form-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
+        <option value="">Tous</option>
+        @for (s of statusList; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="form-label" for="from">Arrivée après</label>
+      <input id="from" type="date" class="form-control" [(ngModel)]="dateFrom" (change)="applyFilters()">
+    </div>
+
+    <div class="field">
+      <label class="form-label" for="to">Départ avant</label>
+      <input id="to" type="date" class="form-control" [(ngModel)]="dateTo" (change)="applyFilters()">
+    </div>
+
+    <button class="btn btn-outline-secondary export" (click)="exportCSV()" [disabled]="!filtered.length">
+      <span class="material-icons">download</span> CSV
+    </button>
+  </section>
+
+  <div class="grid-2">
+    <!-- TABLEAU -->
+    <section class="panel p-0">
+      <header class="panel-head">
+        <h2>Dernières réservations</h2>
+        <span class="count">{{ filtered.length }}</span>
+      </header>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Chambre</th>
+              <th>Séjour</th>
+              <th>Statut</th>
+              <th class="text-end">Prix</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of filtered; track r.id) {
+              <tr>
+                <td class="fw-semibold">{{ r.client }}</td>
+                <td>{{ r.room }}</td>
+                <td class="text-muted small">{{ r.startDate | date:'d MMM' }} → {{ r.endDate | date:'d MMM y' }}</td>
+                <td><span class="status" [class]="'status ' + r.status">{{ statusLabel(r.status) }}</span></td>
+                <td class="text-end fw-semibold">{{ r.price | currency:'CAD':'symbol-narrow':'1.0-0' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty">
+                    <span class="material-icons">event_busy</span>
+                    <p class="mb-1 fw-semibold">Aucune réservation</p>
+                    <p class="text-muted small mb-0">Modifiez les filtres ou créez une réservation.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GRAPHIQUE -->
+    <section class="panel">
+      <header class="panel-head px-0 pt-0">
+        <h2>Arrivées par jour</h2>
+      </header>
+      @if (filtered.length) {
+        <apx-chart
+          [series]="chartOptions.series"
+          [chart]="chartOptions.chart"
+          [xaxis]="chartOptions.xaxis"
+          [stroke]="chartOptions.stroke"
+          [fill]="chartOptions.fill"
+          [colors]="chartOptions.colors"
+          [dataLabels]="chartOptions.dataLabels"
+          [grid]="chartOptions.grid"
+          [yaxis]="chartOptions.yaxis">
+        </apx-chart>
+      } @else {
+        <div class="empty chart-empty">
+          <span class="material-icons">insights</span>
+          <p class="text-muted small mb-0">Le graphique apparaîtra avec les premières réservations.</p>
+        </div>
+      }
+    </section>
   </div>
 </div>
