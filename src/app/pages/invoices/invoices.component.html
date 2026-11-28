@@ -1,104 +1,142 @@
-<div class="dashboard-wrapper">
+<div class="page">
+  <p class="page-intro">Générez une facture à partir d'une réservation, puis enregistrez les paiements.</p>
 
-  <div class="dashboard-main">
-    <div class="dashboard-card">
+  <!-- FORMULAIRE -->
+  <section class="panel">
+    <h2 class="panel-title"><span class="material-icons">receipt_long</span>Nouvelle facture</h2>
 
-      <div class="dashboard-card-header">
-        <h2>Factures</h2>
-      </div>
-
-      <!-- FORMULAIRE CREATION DANS LA CARD -->
-      <div class="form-grid">
-        <select [(ngModel)]="newInvoice.clientId" (change)="updateAmount()">
-          <option value="">-- Sélectionner un client --</option>
-          <option *ngFor="let c of clients" [value]="c.id">{{ c.fullName }}</option>
+    <div class="form-row">
+      <div>
+        <label class="form-label" for="client">Client</label>
+        <select id="client" class="form-select" [(ngModel)]="newInvoice.clientId" (change)="updateAmount()">
+          <option value="">Choisir un client…</option>
+          @for (c of clients; track c.id) {
+            <option [value]="c.id">{{ c.fullName }}</option>
+          }
         </select>
-
-  <select [(ngModel)]="newInvoice.reservationId" (change)="updateAmount()">
-  <option value="">-- Sélectionner une réservation --</option>
-  <option *ngFor="let r of filteredReservations" [value]="r.id">
-    {{ getClientName(r.clientId) }} - {{ r.reservationNumber }} ({{ r.totalAmount | currency }})
-  </option>
-</select>
-
-
-        <input type="number" [(ngModel)]="newInvoice.totalAmount" placeholder="Montant" readonly />
-
-        <button class="btn btn-primary" (click)="createInvoice()">Créer</button>
       </div>
 
-      <!-- FILTRES -->
-      <div class="filters">
-        <input
-          type="text"
-          placeholder="Recherche client"
-          [(ngModel)]="search"
-          (input)="applyFilters()"
-        />
-        <select [(ngModel)]="statusFilter" (change)="applyFilters()">
-          <option value="">Tous</option>
+      <div>
+        <label class="form-label" for="resa">Réservation</label>
+        <select id="resa" class="form-select" [(ngModel)]="newInvoice.reservationId" (change)="updateAmount()">
+          <option value="">Choisir une réservation…</option>
+          @for (r of filteredReservations; track r.id) {
+            <option [value]="r.id">{{ r.reservationNumber }} · {{ getClientName(r.clientId) }} · {{ r.totalAmount | currency:'CAD':'symbol-narrow' }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label" for="amount">Montant</label>
+        <input id="amount" class="form-control fw-semibold" [value]="(newInvoice.totalAmount || 0) | currency:'CAD':'symbol-narrow'" readonly />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" (click)="createInvoice()">
+        <span class="material-icons">add</span> Créer la facture
+      </button>
+    </div>
+  </section>
+
+  <!-- LISTE -->
+  <section class="panel p-0">
+    <header class="panel-head">
+      <h2>Factures <span class="count">{{ filtered.length }}</span></h2>
+      <div class="toolbar">
+        <div class="input-icon">
+          <span class="material-icons">search</span>
+          <input type="text" class="form-control" placeholder="Rechercher un client…" [(ngModel)]="search" (input)="applyFilters()" />
+        </div>
+        <select class="form-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
+          <option value="">Toutes</option>
           <option value="Paid">Payées</option>
-          <option value="Unpaid">Non payées</option>
+          <option value="Unpaid">En attente</option>
         </select>
-        <button (click)="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-outline-secondary" (click)="exportCSV()" [disabled]="!filtered.length">
+          <span class="material-icons">download</span> CSV
+        </button>
       </div>
+    </header>
 
-      <!-- TABLEAU -->
-      <div class="table-responsive">
-        <table>
-          <thead>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Réservation</th>
+            <th>Date</th>
+            <th class="text-end">Montant</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of filtered; track i.id) {
             <tr>
-              <th>Client</th>
-              <th>Réservation</th>
-              <th>Date</th>
-              <th>Montant</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let i of filtered">
-              <td>{{ getClientName(i.clientId) }}</td>
-              <td>{{ i.reservationId ? getReservationNumber(i.reservationId) : '-' }}</td>
-              <td>{{ i.createdAt | date:'dd/MM/yyyy' }}</td>
+              <td class="fw-semibold">{{ getClientName(i.clientId) }}</td>
+              <td class="text-muted">{{ i.reservationId ? getReservationNumber(i.reservationId) : '—' }}</td>
+              <td>{{ i.createdAt | date:'d MMM y' }}</td>
 
-              <!-- EDITION INLINE -->
-              <td>
-                <input *ngIf="editingInvoice?.id === i.id" type="number" [(ngModel)]="editingInvoice!.totalAmount" />
-                <span *ngIf="editingInvoice?.id !== i.id">{{ i.totalAmount | currency }}</span>
-              </td>
-              <td>
-                <input *ngIf="editingInvoice?.id === i.id" type="checkbox" [(ngModel)]="editingInvoice!.isPaid" />
-                <span *ngIf="editingInvoice?.id !== i.id">{{ i.isPaid ? 'Payée' : 'En attente' }}</span>
-              </td>
-
-              <!-- ACTIONS -->
-              <td class="actions">
-                <button *ngIf="editingInvoice?.id !== i.id" (click)="openEdit(i)">✏️</button>
-                <button *ngIf="editingInvoice?.id === i.id" (click)="saveEdit()">💾</button>
-                <button *ngIf="editingInvoice?.id === i.id" (click)="cancelEdit()">❌</button>
-                <button *ngIf="!i.isPaid && editingInvoice?.id !== i.id" (click)="openPaymentModal(i)">💳</button>
-                <button *ngIf="editingInvoice?.id !== i.id" (click)="deleteInvoice(i.id)">🗑</button>
+              @if (editingInvoice?.id === i.id) {
+                <td class="text-end">
+                  <input type="number" min="0" class="form-control form-control-sm text-end" style="max-width: 120px; margin-left: auto" [(ngModel)]="editingInvoice!.totalAmount" />
+                </td>
+                <td>
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="paid-{{ i.id }}" [(ngModel)]="editingInvoice!.isPaid" />
+                    <label class="form-check-label small" for="paid-{{ i.id }}">Payée</label>
+                  </div>
+                </td>
+                <td class="text-end">
+                  <span class="row-actions">
+                    <button class="icon-btn success" title="Enregistrer" (click)="saveEdit()"><span class="material-icons">check</span></button>
+                    <button class="icon-btn" title="Annuler" (click)="cancelEdit()"><span class="material-icons">close</span></button>
+                  </span>
+                </td>
+              } @else {
+                <td class="text-end fw-semibold">{{ i.totalAmount | currency:'CAD':'symbol-narrow' }}</td>
+                <td><span class="status" [class.paid]="i.isPaid" [class.unpaid]="!i.isPaid">{{ i.isPaid ? 'Payée' : 'En attente' }}</span></td>
+                <td class="text-end">
+                  <span class="row-actions">
+                    @if (!i.isPaid) {
+                      <button class="icon-btn success" title="Enregistrer un paiement" (click)="openPaymentModal(i)"><span class="material-icons">payments</span></button>
+                    }
+                    <button class="icon-btn primary" title="Modifier" (click)="openEdit(i)"><span class="material-icons">edit</span></button>
+                    <button class="icon-btn danger" title="Supprimer" (click)="deleteInvoice(i.id)"><span class="material-icons">delete_outline</span></button>
+                  </span>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <div class="empty">
+                  <span class="material-icons">receipt_long</span>
+                  <p class="mb-1 fw-semibold">Aucune facture</p>
+                  <p class="text-muted small mb-0">Créez une facture à partir d'une réservation.</p>
+                </div>
               </td>
             </tr>
-          </tbody>
-        </table>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- MODALE DE PAIEMENT -->
+@if (payingInvoice) {
+  <div class="modal-backdrop" (click)="closePaymentModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3 class="panel-title"><span class="material-icons">payments</span>Enregistrer un paiement</h3>
+      <p class="text-muted small mb-3">Total de la facture : <strong>{{ payingInvoice.totalAmount | currency:'CAD':'symbol-narrow' }}</strong></p>
+      <label class="form-label" for="pay">Montant payé</label>
+      <input id="pay" class="form-control" type="number" min="0" [(ngModel)]="paymentAmount" placeholder="0" />
+      <div class="actions mt-3">
+        <button class="btn btn-light" (click)="closePaymentModal()">Annuler</button>
+        <button class="btn btn-primary" (click)="confirmPayment()">Confirmer</button>
       </div>
-
     </div>
   </div>
-</div>
-
-<!-- MODAL PAIEMENT -->
-<div class="modal-backdrop" *ngIf="payingInvoice">
-  <div class="modal">
-    <h3>Paiement</h3>
-    <p>Facture : {{ payingInvoice.id }}</p>
-    <p>Total : {{ payingInvoice.totalAmount | currency }}</p>
-    <input type="number" [(ngModel)]="paymentAmount" placeholder="Montant payé" />
-    <div class="actions">
-      <button (click)="confirmPayment()">Confirmer</button>
-      <button (click)="closePaymentModal()">Annuler</button>
-    </div>
-  </div>
-</div>
+}

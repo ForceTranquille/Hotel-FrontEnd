@@ -1,3 +1,4 @@
+import { StatusLabelPipe } from '../../shared/status-label.pipe';
 import { environment } from '../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +19,7 @@ interface Room {
   templateUrl: './rooms.component.html',
   styleUrls: ['./rooms.component.scss'],
   standalone: true,
-  imports: [FormsModule, CommonModule]
+  imports: [StatusLabelPipe, FormsModule, CommonModule]
 })
 export class RoomsComponent implements OnInit {
 
