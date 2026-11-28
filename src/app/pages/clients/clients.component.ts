@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClientsService } from '../../services/client.service';
 import { Client } from '../../models/client.model';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component'; // <-- ajout
 
 @Component({
   selector: 'app-clients',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent], // <-- sidebar ajouté
+  imports: [CommonModule, FormsModule], // <-- sidebar ajouté
   templateUrl: './clients.component.html',
   styleUrls: ['./clients.component.scss']
 })

@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { saveAs } from 'file-saver';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 interface Invoice {
   id: string;
@@ -41,7 +40,7 @@ interface ApiReservation {
 @Component({
   selector: 'app-invoices',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './invoices.component.html',
   styleUrls: ['./invoices.component.scss'],
 })
