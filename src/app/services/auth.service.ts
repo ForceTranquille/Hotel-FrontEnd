@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
@@ -5,7 +6,7 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private API_URL = 'http://localhost:5204/api/Auth'; // ← /Auth ici
+  private API_URL = `${environment.apiUrl}/Auth`;
 
   constructor(private http: HttpClient) {}
 
@@ -15,8 +16,8 @@ export class AuthService {
     );
   }
 
-  signup(name: string, email: string, password: string): Observable<any> {
-    return this.http.post(`${this.API_URL}/signup`, { name, email, password });
+  signup(userName: string, email: string, password: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/signup`, { userName, email, password });
   }
 
   logout() {

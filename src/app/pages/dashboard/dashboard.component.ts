@@ -1,7 +1,8 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { saveAs } from 'file-saver';
 import { NgApexchartsModule, ApexAxisChartSeries, ApexChart, ApexXAxis, ApexTitleSubtitle } from 'ng-apexcharts';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
@@ -27,7 +28,7 @@ export type ChartOptions = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, NgApexchartsModule, SidebarComponent],
+  imports: [CommonModule, FormsModule, NgApexchartsModule, SidebarComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -70,7 +71,7 @@ export class DashboardComponent implements OnInit {
     if (this.dateTo) params = params.set('dateTo', this.dateTo);
 
     this.http.get<{ data: Reservation[]; totalCount: number }>(
-      'http://localhost:5204/api/Reservations', { params }
+      `${environment.apiUrl}/Reservations`, { params }
     ).subscribe({
       next: (res) => {
         this.reservations = res.data || [];

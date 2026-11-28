@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -36,7 +37,7 @@ export class RoomsComponent implements OnInit {
   }
 
   loadRooms() {
-    this.http.get<Room[]>('http://localhost:5204/api/Rooms')
+    this.http.get<Room[]>(`${environment.apiUrl}/Rooms`)
       .subscribe({
         next: (res) => {
           this.rooms = res.map(r => ({
@@ -80,7 +81,7 @@ export class RoomsComponent implements OnInit {
 
     if (this.form.id) {
       // Edition
-      this.http.put<Room>(`http://localhost:5204/api/Rooms/${this.form.id}`, payload)
+      this.http.put<Room>(`${environment.apiUrl}/Rooms/${this.form.id}`, payload)
         .subscribe({
           next: (updatedRoom) => {
             const index = this.rooms.findIndex(r => r.id === updatedRoom.id);
@@ -94,7 +95,7 @@ export class RoomsComponent implements OnInit {
         });
     } else {
       // Création
-      this.http.post<Room>('http://localhost:5204/api/Rooms', payload)
+      this.http.post<Room>(`${environment.apiUrl}/Rooms`, payload)
         .subscribe({
           next: (newRoom) => {
             this.rooms.push(newRoom);
@@ -117,7 +118,7 @@ export class RoomsComponent implements OnInit {
   deleteRoom(id: string) {
     if (!confirm('Voulez-vous vraiment supprimer cette chambre ?')) return;
 
-    this.http.delete(`http://localhost:5204/api/Rooms/${id}`)
+    this.http.delete(`${environment.apiUrl}/Rooms/${id}`)
       .subscribe({
         next: () => {
           this.rooms = this.rooms.filter(r => r.id !== id);

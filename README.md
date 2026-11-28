@@ -1,59 +1,56 @@
-# HotelFrontEnd
+# 🏨 Hotel-FrontEnd — Interface de gestion hôtelière
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.3.
+Application **Angular 21** pour le personnel d'un hôtel : tableau de bord, réservations, chambres, clients et factures. Elle consomme l'API **[HotelSolution](https://github.com/ForceTranquille/HotelSolution)** (ASP.NET Core .NET 10).
 
-## Development server
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Angular Material](https://img.shields.io/badge/Angular_Material-21-757575)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
+## Fonctionnalités
+
+- **Tableau de bord** avec graphiques (ApexCharts)
+- **Réservations** : création, suivi du statut
+- **Chambres** et **clients** : liste, ajout, modification, suppression
+- **Factures** et enregistrement des **paiements**
+- **Connexion et inscription**, avec jeton JWT
+
+## Architecture
+
+```text
+src/app/
+├── core/          Intercepteur JWT et garde de route
+├── services/      Un service par ressource de l'API (rooms, clients, invoices…)
+├── models/        Types TypeScript alignés sur les DTOs de l'API
+├── pages/         Écrans : dashboard, reservations, rooms, clients, invoices
+├── components/    Barre latérale, barre du haut, cartes, loader
+├── layout/        Mise en page commune aux écrans connectés
+└── auth/          Connexion et inscription
+src/environments/  Adresse de l'API (un seul endroit à modifier)
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Composants standalone** et routes chargées à la demande (lazy loading).
+- **Intercepteur HTTP** : ajoute `Authorization: Bearer <jeton>` à chaque appel, et renvoie vers la connexion si l'API répond 401.
+- **Garde de route** : les écrans de l'application ne sont accessibles qu'une fois connecté.
 
-## Code scaffolding
+## Démarrage
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+**Prérequis :** Node.js 20+ et l'API [HotelSolution](https://github.com/ForceTranquille/HotelSolution) lancée sur `http://localhost:5204`.
 
 ```bash
-ng generate --help
+git clone https://github.com/ForceTranquille/Hotel-FrontEnd.git
+cd Hotel-FrontEnd
+npm install
+npm start
 ```
 
-## Building
+Ouvrez `http://localhost:4200`, créez un compte, puis connectez-vous.
 
-To build the project run:
+Si l'API tourne ailleurs, modifiez `src/environments/environment.ts`.
 
-```bash
-ng build
-```
+## Auteur
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Rabi Marhoum**, développeur Full Stack .NET / Angular
+[LinkedIn](https://www.linkedin.com/in/rabimarhoum/) · rabi.marhoum@outlook.com
