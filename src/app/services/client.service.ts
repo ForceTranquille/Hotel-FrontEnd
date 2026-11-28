@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Client } from '../models/client.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClientsService {
-  private apiUrl = 'http://localhost:5204/api/Clients';
+  private apiUrl = `${environment.apiUrl}/Clients`;
 
   constructor(private http: HttpClient) {}
 

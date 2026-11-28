@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -5,8 +6,8 @@ import { Reservation, Client, Room, CreateReservation } from '../models/reservat
 
 @Injectable({ providedIn: 'root' })
 export class ReservationsService {
-  private apiUrl = 'http://localhost:5204/api/Reservations';
-  private apiBase = 'http://localhost:5204/api';
+  private apiUrl = `${environment.apiUrl}/Reservations`;
+  private apiBase = `${environment.apiUrl}`;
 
   constructor(private http: HttpClient) {}
 

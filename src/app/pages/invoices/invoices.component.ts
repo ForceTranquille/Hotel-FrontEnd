@@ -1,9 +1,9 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { saveAs } from 'file-saver';
-import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 
 interface Invoice {
   id: string;
@@ -40,7 +40,7 @@ interface ApiReservation {
 @Component({
   selector: 'app-invoices',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './invoices.component.html',
   styleUrls: ['./invoices.component.scss'],
 })
@@ -79,10 +79,10 @@ export class InvoicesComponent implements OnInit {
 
   // ================= Load clients & reservations =================
   loadClientsAndReservations() {
-    this.http.get<Client[]>('http://localhost:5204/api/Clients').subscribe(clients => {
+    this.http.get<Client[]>(`${environment.apiUrl}/Clients`).subscribe(clients => {
       this.clients = clients;
 
-      this.http.get<{ data: ApiReservation[] }>('http://localhost:5204/api/Reservations').subscribe(res => {
+      this.http.get<{ data: ApiReservation[] }>(`${environment.apiUrl}/Reservations`).subscribe(res => {
         this.reservations = (res.data ?? []).map((r: ApiReservation) => ({
           id: r.id,
           clientId: this.clients.find(c => c.fullName === r.client)?.id ?? '',
@@ -96,7 +96,7 @@ export class InvoicesComponent implements OnInit {
   }
 
   loadInvoices() {
-    this.http.get<Invoice[]>('http://localhost:5204/api/Invoices').subscribe({
+    this.http.get<Invoice[]>(`${environment.apiUrl}/Invoices`).subscribe({
       next: res => {
         this.invoices = res;
         this.applyFilters();
@@ -157,7 +157,7 @@ export class InvoicesComponent implements OnInit {
       totalAmount: this.newInvoice.totalAmount
     };
 
-    this.http.post('http://localhost:5204/api/Invoices', payload).subscribe({
+    this.http.post(`${environment.apiUrl}/Invoices`, payload).subscribe({
       next: () => {
         alert('Facture créée avec succès !');
         this.newInvoice = { clientId: '', reservationId: '', totalAmount: 0 };
@@ -179,7 +179,7 @@ export class InvoicesComponent implements OnInit {
   saveEdit() {
     if (!this.editingInvoice) return;
 
-    this.http.put(`http://localhost:5204/api/Invoices/${this.editingInvoice.id}`, {
+    this.http.put(`${environment.apiUrl}/Invoices/${this.editingInvoice.id}`, {
       totalAmount: this.editingInvoice.totalAmount,
       isPaid: this.editingInvoice.isPaid
     }).subscribe({
@@ -213,7 +213,7 @@ export class InvoicesComponent implements OnInit {
       paidAt: new Date().toISOString()
     };
 
-    this.http.post(`http://localhost:5204/api/Payments`, dto).subscribe({
+    this.http.post(`${environment.apiUrl}/Payments`, dto).subscribe({
       next: () => {
         alert('Paiement effectué !');
         this.closePaymentModal();
@@ -226,7 +226,7 @@ export class InvoicesComponent implements OnInit {
   // ================= Suppression =================
   deleteInvoice(id: string) {
     if (!confirm('Voulez-vous vraiment supprimer cette facture ?')) return;
-    this.http.delete(`http://localhost:5204/api/Invoices/${id}`).subscribe({
+    this.http.delete(`${environment.apiUrl}/Invoices/${id}`).subscribe({
       next: () => {
         this.invoices = this.invoices.filter(i => i.id !== id);
         this.applyFilters();
