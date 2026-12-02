@@ -39,6 +39,9 @@
 | **Factures** | Création et édition, enregistrement des paiements |
 | **Authentification** | Inscription, connexion, déconnexion ; écrans réservés aux utilisateurs connectés |
 
+![Écran des réservations : formulaire de création et liste des séjours](docs/screenshots/reservations.png)
+<sub>Création d'une réservation : seules les chambres libres aux dates choisies peuvent être sélectionnées.</sub>
+
 ## Architecture
 
 Application **standalone** (sans NgModule), découpée en couches. Les composants n'appellent jamais `fetch` ni une URL en dur : ils passent par `HttpClient`, et chaque requête traverse l'intercepteur JWT.
